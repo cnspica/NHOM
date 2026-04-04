@@ -26,6 +26,50 @@ body {
   html {
     font-size: 14px;
   }
+  
+  /* 移动端内容区域底部留白，避免被底部导航遮挡 */
+  .ant-layout-content {
+    padding-bottom: 70px !important;
+  }
+  
+  /* 移动端卡片内边距调整 */
+  .ant-card-body {
+    padding: 12px !important;
+  }
+  
+  /* 移动端表格横向滚动 */
+  .ant-table-wrapper {
+    overflow-x: auto;
+  }
+  
+  /* 移动端标题字号调整 */
+  .ant-typography h4 {
+    font-size: 16px !important;
+  }
+  
+  /* 移动端按钮组换行 */
+  .mobile-button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  /* 移动端表单标签换行 */
+  .ant-form-item-label {
+    white-space: normal;
+    line-height: 1.4;
+  }
+}
+
+/* 小屏幕手机优化 */
+@media (max-width: 375px) {
+  html {
+    font-size: 13px;
+  }
+  
+  .ant-card-body {
+    padding: 8px !important;
+  }
 }
 
 /* 自定义滚动条 */

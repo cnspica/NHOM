@@ -182,17 +182,17 @@ const Institutions: React.FC = () => {
   return (
     <Content className="p-4 md:p-6">
       <Card>
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3">
           <Title level={4} className="!mb-0">
             机构管理
           </Title>
-          <Space>
+          <Space className="mobile-button-group">
             <Button
               icon={<ReloadOutlined />}
               onClick={refresh}
               loading={loading}
             >
-              刷新
+              <span className="hidden sm:inline">刷新</span>
             </Button>
             <Button
               type="primary"
@@ -200,7 +200,8 @@ const Institutions: React.FC = () => {
               onClick={handleAdd}
               className="btn-gradient-blue"
             >
-              新增机构
+              <span className="hidden sm:inline">新增机构</span>
+              <span className="sm:hidden">新增</span>
             </Button>
           </Space>
         </div>
