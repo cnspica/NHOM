@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="docs/screenshots/author.jpg" width="120" style="border-radius: 50%;" alt="Logo">
-</p>
+
 
 <h1 align="center">养老机构运营北极星指标系统 Lite版</h1>
 <h3 align="center">Nursing Home Operation North Star Metrics System (NHOM)</h3>
