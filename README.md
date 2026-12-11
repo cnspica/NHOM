@@ -373,6 +373,7 @@ SOFTWARE.
 - 📧 邮箱：3725373@qq.com
 - 🐛 Issues：[GitHub Issues](https://github.com/cnspica/NHOM/issues)
 - 💬 Discussions：[GitHub Discussions](https://github.com/cnspica/NHOM/discussions)
+- 微信公众号： 海潮的碎碎念  
 
 ---
 
@@ -381,9 +382,6 @@ SOFTWARE.
 </p>
 
 <p align="center">
-  Made with ❤️ by 海潮的碎碎念  
-</p>
-<p align="center">
-  🙏 分享也是一种鼓励
+  ❤️ 分享也是一种鼓励
 </p>
 
