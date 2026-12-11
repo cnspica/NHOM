@@ -384,3 +384,7 @@ SOFTWARE.
   Made with ❤️ by 海潮的碎碎念  
   分享也是一种鼓励
 </p>
+<p align="center">
+  🙏 分享也是一种鼓励
+</p>
+
