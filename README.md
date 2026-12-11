@@ -368,7 +368,7 @@ SOFTWARE.
 
 ---
 
-## 📞 联系我们
+## 📞 本次开源为lite版，需要Pro版本请联系
 
 - 📧 邮箱：3725373@qq.com
 - 🐛 Issues：[GitHub Issues](https://github.com/cnspica/NHOM/issues)
@@ -381,5 +381,6 @@ SOFTWARE.
 </p>
 
 <p align="center">
-  Made with ❤️ by 海潮的碎碎念
+  Made with ❤️ by 海潮的碎碎念  
+  分享也是一种鼓励
 </p>
