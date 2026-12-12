@@ -45,7 +45,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ metric, size = 'default', class
   return (
     <Card 
       className={`metric-card h-full ${className}`}
-      size={size}
+      size={size === 'large' ? 'default' : size}
       bodyStyle={{ padding: size === 'small' ? '12px' : '20px' }}
     >
       <Statistic
