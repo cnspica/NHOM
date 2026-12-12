@@ -4,7 +4,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { message } from 'antd';
 import { authApi } from '../services/auth';
-import type { User, LoginFormData, RegisterFormData } from '../types/auth';
+import type { User, LoginFormData, RegisterFormData, AuthResponse } from '../types/auth';
 
 const TOKEN_KEY = 'elderly_care_token';
 const USER_KEY = 'elderly_care_user';
@@ -36,7 +36,8 @@ export const useAuth = () => {
       setLoading(true);
       const response = await authApi.login(data);
       
-      const { access_token, user: userData } = response;
+      // 响应拦截器已返回 response.data，这里显式断言以匹配运行时行为
+      const { access_token, user: userData } = response as unknown as AuthResponse;
       
       // 保存到localStorage
       localStorage.setItem(TOKEN_KEY, access_token);
