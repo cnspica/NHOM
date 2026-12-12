@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Layout, Menu, Button, Drawer, Dropdown, Avatar, message } from 'antd';
+import React, { useState } from 'react';
+import { Layout, Menu, Button, Drawer, Dropdown, Avatar } from 'antd';
 import {
   DashboardOutlined,
   FormOutlined,
@@ -203,9 +203,6 @@ const MainLayout: React.FC = () => {
 
 // 主应用组件
 const App: React.FC = () => {
-  const location = useLocation();
-  const isLoginPage = location.pathname === '/login';
-
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
