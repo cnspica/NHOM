@@ -1,0 +1,23 @@
+name: Docker Build Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: Validate one-click deploy assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate compose config
+        run: docker compose config --quiet
+
+      - name: Build backend image
+        run: docker build -f backend/Dockerfile -t nhom-backend:ci .
+
+      - name: Build frontend image
+        run: docker build -f frontend/Dockerfile -t nhom-frontend:ci .
