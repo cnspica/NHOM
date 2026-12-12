@@ -1,6 +1,5 @@
 import React from 'react';
-import { DatePicker, Select, Space } from 'antd';
-import type { Dayjs } from 'dayjs';
+import { Select, Space } from 'antd';
 import dayjs from 'dayjs';
 
 const { Option } = Select;
