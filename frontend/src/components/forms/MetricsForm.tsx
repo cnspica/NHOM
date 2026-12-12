@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import {
   Form,
-  Input,
   InputNumber,
   Button,
   Card,
   Row,
   Col,
-  Divider,
   message,
 } from 'antd';
 import { SaveOutlined } from '@ant-design/icons';

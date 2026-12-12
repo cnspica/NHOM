@@ -93,78 +93,65 @@
 
 ## 🚀 快速开始
 
-### 环境要求
+### 方式一：一键部署（Docker Compose，推荐）
+
+仓库已内置 `Dockerfile`、`docker-compose.yml`、Nginx 配置与部署脚本，克隆后无需手写任何部署文件。
+
+```bash
+git clone https://github.com/cnspica/NHOM.git
+cd NHOM
+cp .env.example .env
+bash deploy.sh
+```
+
+Windows 用户直接双击运行 `deploy.bat` 或在终端执行 `deploy.bat`。详细配置见 [一键部署指南](docs/ONE_CLICK_DEPLOY.md)。
+
+| 入口 | 地址 |
+|------|------|
+| 🌐 前端界面 | http://localhost |
+| 📚 API 文档 | http://localhost:8000/docs |
+| ✅ 健康检查 | http://localhost:8000/health |
+
+默认账号：`admin / admin123`、`user / user123`。**生产环境请立即修改密码和 `.env` 中的 `SECRET_KEY`。**
+
+### 方式二：本地开发运行
+
+#### 环境要求
 
 - Python 3.10+
 - Node.js 18+
 - npm 9+ 或 yarn 1.22+
 
-### 1. 克隆项目
+#### 1. 安装依赖
 
 ```bash
-git clone https://github.com/cnspica/NHOM.git
-cd NHOM
+cd backend && pip install -r requirements.txt
+cd ../frontend && npm install
 ```
 
-### 2. 安装依赖
-
-#### 后端
-```bash
-cd backend
-pip install -r requirements.txt
-```
-
-#### 前端
-```bash
-cd frontend
-npm install
-```
-
-### 3. 初始化数据库
+#### 2. 初始化数据库
 
 ```bash
-cd backend
-python init_db.py
+cd backend && python init_db.py
 ```
 
 这将创建数据库表、生成3个示范机构的12个月历史数据，以及默认用户账号。
 
-### 4. 启动服务
-
-#### 方式一：使用启动脚本
+#### 3. 启动服务
 
 ```bash
-# 启动后端（端口8888）
+# 后端（端口 8888）
 python start_backend.py
 
-# 启动前端（端口3000）- 新开终端
+# 前端（端口 3000）- 新开终端
 python start_frontend.py
 ```
 
-#### 方式二：手动启动
-
-```bash
-# 后端
-cd backend
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8888
-
-# 前端 - 新开终端
-cd frontend
-npm run dev
-```
-
-### 5. 访问系统
+#### 4. 访问系统
 
 - **🌐 前端界面**：http://localhost:3000
 - **📚 API文档**：http://localhost:8888/docs
 - **✅ 健康检查**：http://localhost:8888/health
-
-### 6. 默认账号
-
-| 角色 | 用户名 | 密码 |
-|------|--------|------|
-| 管理员 | admin | admin123 |
-| 普通用户 | user | user123 |
 
 ---
 
@@ -173,6 +160,7 @@ npm run dev
 - [📘 用户指南](docs/USER_GUIDE.md) - 系统使用说明
 - [📗 API文档](docs/API.md) - 接口详细说明
 - [📙 部署指南](docs/DEPLOYMENT.md) - 生产环境部署
+- [🚀 一键部署指南](docs/ONE_CLICK_DEPLOY.md) - Docker Compose 快速上线
 - [📕 架构设计](docs/architecture.md) - 系统设计文档
 - [📋 更新日志](CHANGELOG.md) - 版本更新记录
 
@@ -234,7 +222,8 @@ NHOM/
 │   │   ├── 📁 services/       # 业务逻辑
 │   │   └── 📁 utils/          # 工具函数
 │   ├── 📄 init_db.py          # 数据库初始化
-│   └── 📄 requirements.txt
+│   ├── 📄 requirements.txt
+│   └── 📄 Dockerfile           # 后端生产镜像
 ├── 📁 frontend/                # 前端应用
 │   ├── 📁 src/
 │   │   ├── 📁 components/     # 组件
@@ -242,9 +231,16 @@ NHOM/
 │   │   ├── 📁 hooks/          # 自定义Hooks
 │   │   ├── 📁 services/       # API服务
 │   │   └── 📁 types/          # TypeScript类型
-│   └── 📄 package.json
+│   ├── 📄 package.json
+│   ├── 📄 Dockerfile           # 前端构建 + Nginx 镜像
+│   └── 📄 nginx.conf           # SPA 回退与 API 反向代理
 ├── 📁 docs/                    # 文档
-│   └── 📁 screenshots/         # 截图
+│   ├── 📁 screenshots/         # 截图
+│   └── 📄 ONE_CLICK_DEPLOY.md  # 一键部署指南
+├── 📄 docker-compose.yml       # 一键编排前后端与数据卷
+├── 📄 deploy.sh / deploy.bat   # 一键部署脚本
+├── 📄 Makefile                 # 快捷命令
+├── 📄 .env.example             # 配置模板
 ├── 📄 README.md                # 项目说明
 ├── 📄 LICENSE                  # 许可证
 ├── 📄 CHANGELOG.md             # 更新日志
@@ -296,6 +292,7 @@ NHOM/
 - [x] 机构管理增删改
 - [x] 用户认证系统
 - [x] 移动端适配
+- [x] Docker Compose 一键部署
 - [x] 系统集成测试
 
 ### 计划中 📋

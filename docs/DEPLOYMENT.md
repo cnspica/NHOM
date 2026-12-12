@@ -12,10 +12,10 @@
 
 ### 生产环境
 
-- Linux服务器（推荐Ubuntu 22.04 LTS）
-- Python 3.10+
-- Node.js 18+
-- Nginx
+- Docker Engine 24+ 或 Docker Desktop 4.x+
+- Docker Compose v2（`docker compose version` 可用）
+- Linux服务器（推荐Ubuntu 22.04 LTS，手动部署时使用）
+- Python 3.10+、Node.js 18+、Nginx（仅手动部署需要）
 - PostgreSQL 14+（可选，默认使用SQLite）
 
 ## 部署方式
@@ -66,135 +66,66 @@ npm run dev
 - 后端API: http://localhost:8000
 - API文档: http://localhost:8000/docs
 
-### 方式二：生产环境部署（Docker）
+### 方式二：一键部署（Docker Compose，推荐）
 
-#### 1. 安装Docker和Docker Compose
+仓库已内置全部部署文件，无需手工创建 Dockerfile 或 Compose 配置。
+
+#### 1. 安装 Docker
 
 ```bash
 # Ubuntu
 curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 sudo usermod -aG docker $USER
-
-# 安装Docker Compose
 sudo apt-get install docker-compose-plugin
 ```
 
-#### 2. 创建Dockerfile
-
-**backend/Dockerfile**
-
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-
-# 安装依赖
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# 复制代码
-COPY . .
-
-# 暴露端口
-EXPOSE 8000
-
-# 启动命令
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-**frontend/Dockerfile**
-
-```dockerfile
-FROM node:18-alpine as builder
-
-WORKDIR /app
-
-# 安装依赖
-COPY package*.json ./
-RUN npm ci
-
-# 复制代码并构建
-COPY . .
-RUN npm run build
-
-# 生产环境
-FROM nginx:alpine
-
-# 复制构建产物
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-# 复制nginx配置
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
-```
-
-**frontend/nginx.conf**
-
-```nginx
-server {
-    listen 80;
-    server_name localhost;
-    root /usr/share/nginx/html;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-
-    location /api {
-        proxy_pass http://backend:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-}
-```
-
-#### 3. 创建docker-compose.yml
-
-```yaml
-version: '3.8'
-
-services:
-  backend:
-    build: ./backend
-    container_name: nhom-backend
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./data:/app/data
-    environment:
-      - DATABASE_URL=sqlite:///./data/elderly_care.db
-    restart: unless-stopped
-
-  frontend:
-    build: ./frontend
-    container_name: nhom-frontend
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
-    restart: unless-stopped
-```
-
-#### 4. 构建和启动
+#### 2. 一键启动
 
 ```bash
-# 构建镜像
-docker-compose build
-
-# 启动服务
-docker-compose up -d
-
-# 查看日志
-docker-compose logs -f
-
-# 停止服务
-docker-compose down
+git clone https://github.com/cnspica/NHOM.git
+cd NHOM
+cp .env.example .env
+bash deploy.sh
 ```
+
+Windows 环境执行 `deploy.bat`。脚本会自动构建镜像、等待后端健康检查通过，并输出访问地址。
+
+#### 3. 访问与登录
+
+| 入口 | 地址 |
+|------|------|
+| 前端界面 | http://localhost |
+| API 文档 | http://localhost:8000/docs |
+| 健康检查 | http://localhost:8000/health |
+
+默认账号：`admin / admin123`、`user / user123`。生产环境请务必修改密码和 `.env` 中的 `SECRET_KEY`。
+
+#### 4. 内置部署文件
+
+| 文件 | 说明 |
+|------|------|
+| `backend/Dockerfile` | FastAPI 后端生产镜像 |
+| `frontend/Dockerfile` | Vite 构建 + Nginx 托管镜像 |
+| `frontend/nginx.conf` | SPA 路由回退 + `/api` 反向代理 |
+| `docker-compose.yml` | 前后端编排、健康检查、数据卷 |
+| `deploy.sh` / `deploy.bat` | 一键构建启动脚本 |
+| `Makefile` | `make deploy/logs/status/down` 快捷命令 |
+| `.env.example` | 端口与密钥配置模板 |
+
+更详细说明见 [一键部署指南](ONE_CLICK_DEPLOY.md)。
+
+#### 5. 常用运维
+
+```bash
+docker compose logs -f        # 查看日志
+docker compose ps             # 查看状态
+docker compose restart        # 重启
+docker compose down           # 停止容器（数据卷保留）
+git pull && bash deploy.sh       # 更新后重新部署
+```
+
+> 数据库保存在命名卷 `nhom-data` 中，路径为 `/app/data/elderly_care.db`。首次启动自动初始化；后续重启不会重复生成示范数据。
 
 ### 方式三：生产环境部署（手动）
 
@@ -384,6 +315,14 @@ find $BACKUP_DIR -name "backup_*.tar.gz" -mtime +30 -delete
 echo "Backup completed: backup_$DATE.tar.gz"
 ```
 
+### Docker 部署备份
+
+```bash
+# 将 nhom-data 卷中的数据库导出到当前目录
+docker run --rm -v nhom-data:/data -v "$PWD":/backup alpine \
+  cp /data/elderly_care.db /backup/elderly_care.db
+```
+
 ### 恢复数据
 
 ```bash
@@ -461,6 +400,16 @@ sudo chown -R $USER:$USER /var/www/NHOM/backend/data/
 ```
 
 ## 更新部署
+
+### Docker Compose 部署
+
+```bash
+cd /path/to/NHOM
+git pull origin main
+bash deploy.sh
+```
+
+### 手动部署
 
 ```bash
 cd /var/www/NHOM

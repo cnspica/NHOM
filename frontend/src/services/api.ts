@@ -38,7 +38,8 @@ api.interceptors.response.use(
   },
   (error: AxiosError) => {
     const status = error.response?.status;
-    const errorMessage = error.response?.data?.detail || '请求失败';
+    const errorData = error.response?.data as { detail?: string } | undefined;
+    const errorMessage = errorData?.detail || '请求失败';
     
     // 处理401未授权错误
     if (status === 401) {
